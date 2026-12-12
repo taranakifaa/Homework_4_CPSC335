@@ -60,11 +60,6 @@ MIN-COST-MASKS(P[1 through m], n)
 
     return result, dp[n]
 ```
-## Complexity
-
-- Time: O(n · m) to fill the table, plus O(n) to reconstruct the list.
-- Space: O(n) for `dp` and `choice`.
-
 ## Example
 
 Packs: (2, $3) and (5, $6). Required masks: n = 7.

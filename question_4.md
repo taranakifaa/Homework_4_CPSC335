@@ -1,32 +1,32 @@
 ## 1. DP Table
 
-- `dp[j]` = the lowest total cost to buy exactly `j` masks for `j = 0 through n`. If no mix of packs adds up to exactly `j` then `dp[j] = MAX_VAL`.
+- `dp[j]` = the lowest total cost to buy exactly `j` masks for `j = 0 through n`. If no mix of packs adds up to exactly `j` then `dp[j] = IMPOSSIBLE`.
 - `choice[j]` = the index of the last pack used in the best solution for `j`. Used to rebuild the list of packs at the end.
 
 ## 2. Base Cases
 
 - `dp[0] = 0`, buying 0 masks costs nothing
-- `dp[j] = MAX_VAL` for all `1 ≤ j ≤ n`, "not reachable yet."
+- `dp[j] = IMPOSSIBLE` for all `1 ≤ j ≤ n`, "not reachable yet."
 - `choice[j] = NIL` for all `0 ≤ j ≤ n`.
 
 ## 3. Rule Used to Fill the Table
 
 For each `j` from 1 to `n`
 
-dp[j] = min over all packs i with k_i ≤ j and dp[j - k_i] != MAX_VAL of ( dp[j - k_i] + c_i )
+dp[j] = min over all packs i with k_i ≤ j and dp[j - k_i] != IMPOSSIBLE of ( dp[j - k_i] + c_i )
 
 Each pack `i` is tried as the last pack bought. The remaining `j - k_i` masks must then be bought as cheaply as possible, and that cost is already stored in `dp[j - k_i]`. Packs can be reused because the solution for `dp[j - k_i]` may include the same pack again. When pack `i` gives the minimum, set `choice[j] = i`.
 
 ## 4. Reconstructing the List of Chosen Packs
 
-1. If `dp[n] = MAX_VAL`, there is no combination of packs that gives exactly `n` masks.
+1. If `dp[n] = IMPOSSIBLE`, there is no combination of packs that gives exactly `n` masks.
 2. Else start at `j = n`.
 3. While `j > 0`, add pack `choice[j]` to the result, then set `j = j - k_{choice[j]}`.
 4. When `j = 0`, the result holds the packs (possibly repeated) whose sizes add up to exactly `n` with total cost `dp[n]`.
 
 ## Pseudocode
 
-MAX_VAL = number larger than any possible total cost
+IMPOSSIBLE = number larger than any possible total cost
 
 P[i] = (k_i, c_i), where pack i has k_i masks and costs c_i
 ```
@@ -35,19 +35,19 @@ MIN-COST-MASKS(P[1 through m], n)
     dp[0] = 0
     choice[0] = NIL
     for j = 1 to n
-        dp[j] = MAX_VAL
+        dp[j] = IMPOSSIBLE
         choice[j] = NIL
 
     // fill the table
     for j = 1 to n
         for i = 1 to m
             (k, c) = P[i]
-            if k ≤ j and dp[j - k] != MAX_VAL
+            if k ≤ j and dp[j - k] != IMPOSSIBLE
                 if dp[j - k] + c < dp[j]
                     dp[j] = dp[j - k] + c
                     choice[j] = i
 
-    if dp[n] == MAX_VAL
+    if dp[n] == IMPOSSIBLE
         return "no exact combination exists"
 
     // reconstruct the list of packs
@@ -66,7 +66,7 @@ Packs: (2, $3) and (5, $6). Required masks: n = 7.
 
 | j      | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |--------|---|---|---|---|---|---|---|---|
-| dp[j]  | 0 | MAX_VAL | 3 | MAX_VAL | 6 | 6 | 9 | 9 |
+| dp[j]  | 0 | IMPOSSIBLE | 3 | IMPOSSIBLE | 6 | 6 | 9 | 9 |
 | choice |  |  | 1 |  | 1 | 2 | 1 | 1 |
 
 Blank = no pack chosen.
